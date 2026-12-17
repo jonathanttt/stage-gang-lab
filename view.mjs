@@ -1,6 +1,7 @@
 import { plan } from "./planner.mjs";
 import { fleet } from "./fixture.mjs";
 import { Gate } from "./gang.mjs";
+import { splitLesson } from "./walk.mjs";
 
 const lab = document.querySelector("#lab");
 const $ = id => lab.querySelector("#" + id);
@@ -63,7 +64,14 @@ lab.innerHTML = `
 const name = id => id.toUpperCase();
 const pair = result => result.stages.map(stage => name(stage.id)).join(" → ");
 const delay = $("sg-delay");
-function draw() {
+const tutorial = splitLesson((ms, fail) => {
+  if (Number(delay.value) === ms) tutorial(ms, fail);
+  else {
+    delay.value = ms;
+    draw(fail);
+  }
+});
+function draw(fail = false) {
   const ms = Number(delay.value);
   const input = structuredClone(fleet);
   input.linkMs.a.b = input.linkMs.b.a = ms;
@@ -98,6 +106,7 @@ function draw() {
     : diff > 0 ? `B 的運算比 C 快 4 ms，但多花 ${2 * (ms - 1)} ms 傳輸。選 A → C 省 ${diff} ms。`
       : `A → B 的傳輸成本降到 ${2 * ms} ms，整體比 A → C 快 ${-diff} ms。`;
   start(selected, input);
+  tutorial(ms, fail);
 }
 
 function start(selected, input) {
@@ -165,7 +174,7 @@ function start(selected, input) {
   update(`租約 #${token} 已同時預留 ${pair(selected)}。`, [["暖機第一台", warmFirst]]);
 }
 
-delay.oninput = draw;
+delay.oninput = () => draw();
 $("sg-toggle").onclick = () => {
   delay.value = Number(delay.value) > 3 ? "1" : "12";
   draw();

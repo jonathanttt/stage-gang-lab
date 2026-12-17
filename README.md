@@ -1,5 +1,11 @@
 # Stage Gang Lab
 
+### Guided replay
+
+Watch the three candidate GPU pairs split the same layers, then follow reservation, warmup and release. The out-of-memory example uses a separate gate and cannot alter the manual event log below.
+
+Choose a scenario above the animation. Pause, jump to a numbered step, or replay the sequence. Detailed controls remain below. With reduced motion enabled, the lesson opens on its result and plays only on request.
+
 [Open the combined Compute Lab](https://jonathanttt.github.io/compute-lab-integration/)
 
 In the browser, warm the first GPU, inject an out-of-memory failure on the second, retry and warm both. Download **部署紀錄 JSON** to inspect the input, half-open layer ranges and event sequence. A stale `late_ack` should have `accepted: false`. Only a full set of fresh acknowledgements opens the gate. The report contains simulated times and lease identifiers for this replay. Changing the delay or restarting clears the log.
