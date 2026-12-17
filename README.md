@@ -1,5 +1,9 @@
 # Stage Gang Lab
 
+[Open the combined Compute Lab](https://jonathanttt.github.io/compute-lab-integration/)
+
+In the browser, warm the first GPU, inject an out-of-memory failure on the second, retry and warm both. Download **部署紀錄 JSON** to inspect the input, half-open layer ranges and event sequence. A stale `late_ack` should have `accepted: false`. Only a full set of fresh acknowledgements opens the gate. The report contains simulated times and lease identifiers for this replay. Changing the delay or restarting clears the log.
+
 **[Open the interactive demo ↗](https://jonathanttt.github.io/stage-gang-lab/)** · Runs locally in your browser using the same model as the CLI. No setup required.
 
 A four-layer synthetic model needs two GPUs. Which pair should run it, and when can the first request enter? Run with Node.js 22 and no dependencies.

@@ -41,6 +41,11 @@ lab.innerHTML = `
         <h2>整組暖機後才接單</h2>
         <ol id="sg-events"></ol>
         <div class="sg-actions" id="sg-actions"></div>
+        <div class="row">
+          <button id="sg-download" type="button">下載部署紀錄 JSON</button>
+          <a href="https://jonathanttt.github.io/compute-lab-integration/">八項實驗整合版 ↗</a>
+        </div>
+        <small>紀錄只涵蓋本次模擬的放置、預留與暖機事件。重設或調整延遲會開始新一輪。</small>
       </section>
     </div>
     <aside><section class="panel stack">
@@ -92,15 +97,30 @@ function draw() {
     ? "兩組同為 12 ms，規劃器保留先找到的組合。"
     : diff > 0 ? `B 的運算比 C 快 4 ms，但多花 ${2 * (ms - 1)} ms 傳輸。選 A → C 省 ${diff} ms。`
       : `A → B 的傳輸成本降到 ${2 * ms} ms，整體比 A → C 快 ${-diff} ms。`;
-  start(selected);
+  start(selected, input);
 }
 
-function start(selected) {
+function start(selected, input) {
   const gate = new Gate();
   const [first, second] = selected.stages.map(s => s.id);
   let time = 0;
   let token = gate.reserve(selected, time, 100);
   const log = $("sg-events");
+  const events = [];
+  function record(event, fields = {}) {
+    events.push({ timeMs: time, lease: token, event, ...fields, canServe: gate.canServe(token, time) });
+  }
+  record("reserved");
+  $("sg-download").onclick = () => {
+    const report = { version: 1, mode: "simulation", input, plan: selected,
+      layerRanges: "zero-based half-open", leaseDurationMs: 100, events };
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2) + "\n"],
+      {type:"application/json"}));
+    link.download = "stage-gang-report.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
   log.replaceChildren();
   function update(message, actions) {
     const entry = document.createElement("li");
@@ -115,16 +135,20 @@ function start(selected) {
       return button;
     }));
   }
-  const reset = ["重新模擬", () => start(selected)];
+  const reset = ["重新模擬", () => start(selected, input)];
   function warmFirst() {
-    gate.warmed(token, first, ++time);
+    const accepted = gate.warmed(token, first, ++time);
+    record("warm_ack", { gpu: first, accepted });
     update(`GPU ${name(first)} 暖機完成，等待 GPU ${name(second)}。`, [
       ["完成第二台暖機", () => {
-        gate.warmed(token, second, ++time);
+        const accepted = gate.warmed(token, second, ++time);
+        record("warm_ack", { gpu: second, accepted });
         update("兩台都回報就緒，整組開始服務。", [reset]);
       }],
       ["模擬第二台 OOM", () => {
-        gate.abort(token);
+        time++;
+        const released = gate.abort(token);
+        record("oom_abort", { gpu: second, released });
         update("第二台顯存不足，取消整組預留。", [["重新預留並測試舊回報", retry], reset]);
       }],
     ]);
@@ -132,7 +156,9 @@ function start(selected) {
   function retry() {
     const old = token;
     token = gate.reserve(selected, ++time, 100);
+    record("retry_reserved", { previousLease: old });
     const accepted = gate.warmed(old, second, ++time);
+    record("late_ack", { gpu: second, reportedLease: old, accepted });
     update(`新租約 #${token} 已建立。舊租約 #${old} 的遲到回報${accepted ? "被接受" : "遭拒絕"}。`,
       [["重新暖機第一台", warmFirst], reset]);
   }
