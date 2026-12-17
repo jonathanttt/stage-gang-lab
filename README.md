@@ -1,5 +1,7 @@
 # Stage Gang Lab
 
+**[Open the interactive demo ↗](https://jonathanttt.github.io/stage-gang-lab/)** · Runs locally in your browser using the same model as the CLI. No setup required.
+
 A four-layer synthetic model needs two GPUs. Which pair should run it, and when can the first request enter? Run with Node.js 22 and no dependencies.
 
 ```sh
