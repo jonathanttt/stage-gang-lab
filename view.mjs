@@ -8,18 +8,18 @@ const $ = id => lab.querySelector("#" + id);
 lab.innerHTML = `
   <style>
     #lab .sg-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-    #lab .sg-gpu {padding:14px 10px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
-    #lab .sg-gpu.active {border-color:var(--accent);background:#eaf8f4}
+    #lab .sg-gpu {padding:14px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
+    #lab .sg-gpu.active {border-color:#25745f;background:#132e2b}
     #lab .sg-gpu b {display:block;font-size:1.05rem}
     #lab .sg-gpu small {display:block;margin-top:6px}
     #lab .sg-strip {display:flex;gap:4px;margin:12px 0}
     #lab .sg-strip i {height:7px;flex:1;border-radius:4px;background:var(--line)}
-    #lab .active i {background:var(--accent)}
+    #lab .active i {background:var(--green)}
     #lab .sg-bar {height:9px;border-radius:6px;overflow:hidden;display:flex;background:var(--soft);margin-top:5px}
     #lab .sg-bar span {background:var(--blue)}
-    #lab .sg-bar span + span {background:#df9052}
+    #lab .sg-bar span + span {background:var(--orange)}
     #lab .sg-route {font-size:.9rem;font-variant-numeric:tabular-nums}
-    #lab .sg-route strong,#lab #sg-status {color:var(--accent)}
+    #lab .sg-route strong {color:var(--green)}
     #lab #sg-delay {width:100%;accent-color:var(--accent)}
     #lab .sg-alt {background:var(--soft);color:var(--ink);border:1px solid var(--line)}
     #lab .sg-actions {display:flex;flex-wrap:wrap;gap:8px}
@@ -135,7 +135,9 @@ function start(selected, input) {
     const entry = document.createElement("li");
     entry.textContent = message;
     log.append(entry);
-    $("sg-status").textContent = gate.canServe(token, time) ? "可接單" : "暫停接單";
+    const ready = gate.canServe(token, time);
+    $("sg-status").textContent = ready ? "可接單" : "暫停接單";
+    $("sg-status").style.color = ready ? "var(--green)" : "var(--orange)";
     $("sg-actions").replaceChildren(...actions.map(([label, onClick], i) => {
       const button = document.createElement("button");
       button.textContent = label;
