@@ -1,5 +1,9 @@
 # Stage Gang Lab
 
+**Compute Lab 03 / 09** · [Open demo](https://jonathanttt.github.io/stage-gang-lab/) · [All labs](https://github.com/jonathanttt/compute-lab-integration#lab-directory) · [← 02 Desktop lending](https://github.com/jonathanttt/desktop-lending-guard) · [04 NIC selection →](https://github.com/jonathanttt/multi-nic-path-selector)
+
+Can every stage reserve its GPU before work starts?
+
 ### Guided replay
 
 Watch the three candidate GPU pairs split the same layers, then follow reservation, warmup and release. The out-of-memory example uses a separate gate and cannot alter the manual event log below.
